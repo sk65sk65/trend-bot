@@ -1,0 +1,2 @@
+requests>=2.31
+janome>=0.5
