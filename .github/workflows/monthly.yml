@@ -21,6 +21,9 @@ permissions:
 jobs:
   announce:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trend-bot
     steps:
       - uses: actions/checkout@v4
 
@@ -28,6 +31,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: trend-bot/requirements.txt
 
       - name: 必要なものを入れる
         run: pip install -r requirements.txt
