@@ -301,9 +301,17 @@ def list_streak(history, target, word):
     return streak
 
 
+RE_MARKDOWN = re.compile(r"([\\*_~`|>#\[\]()-])")
+
+
+def escape_markdown(text):
+    """名前に * や _ があっても、太字などにならないようにする。"""
+    return RE_MARKDOWN.sub(r"\\\1", text)
+
+
 def first_speaker_text(first, word):
-    ts, uid, _name, _surface = first[word]
-    return f"第一発言者 <@{uid}>（{ts.year}/{ts.month}/{ts.day}）"
+    ts, _uid, name, _surface = first[word]
+    return f"第一発言者 {escape_markdown(name)}（{ts.year}/{ts.month}/{ts.day}）"
 
 
 def build_embed(target, ranking, first, stats, history):
