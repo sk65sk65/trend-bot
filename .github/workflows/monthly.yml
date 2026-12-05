@@ -1,0 +1,51 @@
+name: 月間流行語大賞
+
+on:
+  schedule:
+    # 毎月1日 0:00 UTC（日本時間 9:00）に先月分を発表
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      target_month:
+        description: "集計する月（YYYY-MM）。空なら先月"
+        required: false
+        default: ""
+      dry_run:
+        description: "投稿せず、発表内容をログに出すだけにする"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 必要なものを入れる
+        run: pip install -r requirements.txt
+
+      - name: 集計して発表
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          TARGET_MONTH: ${{ inputs.target_month }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python trend_bot.py
+
+      - name: 履歴を保存（連覇の判定に使う）
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "流行語大賞の履歴を更新"
+            git push
+          fi
